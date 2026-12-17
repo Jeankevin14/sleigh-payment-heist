@@ -1,24 +1,52 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sleigh Payment Heist</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4efe4;--card:#fffdf7;--ink:#14241b;--mute:#5d6b62;--green:#183222;--red:#b3261e;--amber:#9a6200;--ok:#1e7a44;--line:#e2dccb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
-header{background:var(--green);color:#f4efe4;padding:14px 16px}header .w{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:center}
-.w,main{max-width:1000px;margin:auto}main{padding:16px}nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-h1{margin:0;font-size:22px}h2{font-size:18px;margin:0 0 8px}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.stat{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{display:block;font-size:26px}
+:root{--bg:#07140f;--card:rgba(255,255,255,.055);--ink:#f2f7f3;--mute:#9db4a7;--line:rgba(255,255,255,.12);--mint:#5ee08a;--gold:#f5c451;--red:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.55 "Poppins",system-ui,sans-serif;background:radial-gradient(900px 500px at 10% -10%,rgba(94,224,138,.22),transparent 60%),radial-gradient(800px 500px at 100% 0,rgba(86,160,255,.18),transparent 60%),var(--bg);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);background-size:130px 130px,210px 210px;background-position:0 0,60px 90px;animation:snow 30s linear infinite}
+@keyframes snow{to{background-position:0 1300px,60px 1350px}}
+header{position:sticky;top:0;z-index:5;background:rgba(7,20,15,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 20px}
+header .w{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.w,main{max-width:1100px;margin:auto}main{padding:22px 16px 50px;position:relative}
+h1{margin:0;font-size:19px}h2{font-size:18px;margin:0 0 10px}h3{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.02em}
+.tag{display:inline-block;border:1px solid var(--mint);color:var(--mint);border-radius:99px;padding:3px 12px;font-size:12px;font-weight:600}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:18px;background:var(--card);border:1px solid var(--line);padding:6px;border-radius:16px}
+button{font:600 14px inherit;font-family:inherit;border:0;border-radius:11px;padding:10px 16px;cursor:pointer;color:#06140d;background:linear-gradient(135deg,var(--mint),#38c6a0);transition:transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(94,224,138,.25)}
+button.alt{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--line)}nav button.alt{border-color:transparent;color:var(--mute)}nav button.alt:hover{color:var(--ink);background:var(--card)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+section,.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(8px);animation:up .45s ease both;min-width:0}
+section{padding:22px;margin:0 0 16px}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}.stat{flex:1;min-width:150px;padding:15px}.stat b{display:block;font-size:28px;line-height:1.25}
 .mute{color:var(--mute);font-size:13px}
-button{font:600 14px system-ui;border:0;border-radius:9px;padding:9px 14px;background:var(--green);color:#fff;cursor:pointer}
-button.alt{background:var(--line);color:var(--ink)}button.bad{background:var(--red)}
-input,select,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin:3px 0 10px;background:#fff;color:var(--ink)}
-.scroll{overflow:auto;max-height:420px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px;border-bottom:1px solid var(--line);white-space:nowrap}
-.High{color:var(--red);font-weight:700}.Medium{color:var(--amber);font-weight:700}.Low{color:var(--ok);font-weight:700}
-.score{font-size:48px;font-weight:800;line-height:1}.bar{height:10px;border-radius:5px;background:var(--red)}
-#auth{max-width:380px;margin:30px auto}img{max-width:100%}a{color:var(--green);cursor:pointer;text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin:4px 0 12px;background:#0d2119;color:var(--ink)}
+summary{cursor:pointer;color:var(--mute);margin-bottom:8px}
+.scroll{overflow:auto;max-height:460px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#10251c;color:var(--mute);font-weight:600}tr:hover td{background:rgba(255,255,255,.04)}
+.High{color:var(--red);font-weight:700}.Medium{color:var(--gold);font-weight:700}.Low{color:var(--mint);font-weight:700}
+.ring{--c:var(--mint);width:170px;height:170px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:radial-gradient(closest-side,#0b1d16 78%,transparent 80%),conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.1) 0);animation:spin .9s ease both}
+.ring b{font-size:44px;line-height:1;text-align:center}.ring small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+@keyframes spin{from{opacity:0;transform:rotate(-90deg)}}
+.bar{height:10px;border-radius:6px;margin:3px 0 12px;background:var(--red);animation:grow .8s ease both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.flow span{border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex:1;min-width:130px;text-align:center}.flow span small{display:block;color:var(--mute)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:30px;align-items:center;padding-top:4vh}
+.hero h3 em{font-style:normal;color:var(--mint)}
+#auth{padding:28px;margin:0}
+img{max-width:100%;border-radius:12px;background:#fff}a{color:var(--mint);cursor:pointer;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+:root{--card:#fff;--ink:#111;--mute:#444;--line:#111;--mint:#111;--gold:#ff7a00;--red:#e8003d}
+body{background:#ffe45e}body:before{display:none}header{background:#fff;border-bottom:3px solid #111}.tag{background:#7df9c5;border:2px solid #111;color:#111}
+section,.stat{border:3px solid #111;border-radius:6px;box-shadow:7px 7px 0 #111;backdrop-filter:none}
+button{color:#111;background:#7df9c5;border:2px solid #111;border-radius:4px;box-shadow:3px 3px 0 #111}button.alt{color:#111;border:2px solid #111;background:#fff}nav button.alt{border-color:transparent;color:#111}
+h3,.stat b,h2{text-transform:uppercase}input,select,textarea{background:#fff;border:2px solid #111}th{background:#fff}
+#page>.grid>section:first-child{background:#ff8fd0}#page .stats .stat:nth-child(2){background:#7df9c5}#page .stats .stat:nth-child(3){background:#ffb3c1}#page .stats .stat:nth-child(4){background:#a9d6ff}
+.ring{background:radial-gradient(closest-side,#fff 78%,transparent 80%),conic-gradient(var(--c) calc(var(--p)*1%),#ddd 0)}
 </style></head><body>
-<header><div class="w"><h1>🛷 Sleigh Payment Heist</h1><span id="who"></span></div></header>
+<header><div class="w"><h1>🛷 Sleigh Payment Heist <span class="tag">HackNorth · Polar Edition</span></h1><span id="who"></span></div></header>
 <main id="app"></main>
 <script src="supabase.js"></script>
 <script>
@@ -33,7 +61,7 @@ function chance(raw){const p=Math.min(Math.max(raw,1e-7),1-1e-7);return sig(D.a*
 function assess(t){const raw=rawScore(t.x),c=chance(raw),score=Math.round(c*100);return{score,c,alert:raw>=D.thr,level:score>70?"High":score>30?"Medium":"Low",risk:c*t.amount}}
 function explain(x){const m=margin(x);return D.feats.map((f,i)=>{const y=x.slice();y[i]=D.typical[i];return[f,m-margin(y)]}).filter(e=>Math.abs(e[1])>.05).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,5)}
 function why(t){const e=explain(t.x);if(!e.length)return"<p>Nothing stands out from normal activity.</p>";const top=Math.abs(e[0][1]);
-return e.map(([f,v])=>`<div>${f==="LogAmount"?"Transaction amount":"Hidden pattern "+f}: ${v>0?"unusual, raises risk":"looks normal, lowers risk"}<div class="bar" style="width:${Math.abs(v)/top*100}%;background:var(--${v>0?"red":"ok"})"></div></div>`).join("")+'<p class="mute">Each bar shows how the score changes if that value is swapped for a typical honest one.</p>'}
+return e.map(([f,v])=>`<div>${f==="LogAmount"?"Transaction amount":"Hidden pattern "+f}: ${v>0?"unusual, raises risk":"looks normal, lowers risk"}<div class="bar" style="width:${Math.abs(v)/top*100}%;background:var(--${v>0?"red":"mint"})"></div></div>`).join("")+'<p class="mute">Each bar shows how the score changes if that value is swapped for a typical honest one.</p>'}
 const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
 const stat=(l,v)=>`<div class="stat"><span class="mute">${l}</span><b>${v}</b></div>`;
 const all=()=>D.alertRows.concat(db.added).map(t=>({...t,...assess(t)})).sort((a,b)=>b.risk-a.risk);
@@ -46,10 +74,14 @@ async function load(u){const[p,c,a]=await Promise.all([sb.from("profiles").selec
 const people=must(p),me=people.find(x=>x.id===u.id);user={email:u.email,role:me?me.role:"Fraud analyst"};
 db={users:people,added:must(a).map(r=>r.data),cases:Object.fromEntries(must(c).map(r=>[r.txn_id,{status:r.status,notes:r.notes,by:r.updated_by,at:new Date(r.updated_at).toLocaleString()}]))};show()}
 function auth(mode="Log in",note=""){$("who").textContent="";const reset=mode==="Forgot password",fresh=mode==="Set new password";
-$("app").innerHTML=`<section id="auth"><h2>${mode}</h2>
+$("app").innerHTML=`<div class="hero"><div><span class="tag">Fraud detection that counts money</span>
+<h3>We catch <em>${D.caught} of ${D.frauds} frauds</em> hiding among ${num(D.n)} payments</h3>
+<p class="mute">Every alert is chosen by what it costs to miss it, not by a pretty accuracy number.</p>
+<div class="stats">${stat("Money lost, cut by",Math.round((1-D.lost/D.lost0)*100)+"%")}${stat("Frauds caught",Math.round(D.caught/D.frauds*100)+"%")}${stat("Real alerts",Math.round(D.caught/D.alerts*100)+"%")}</div></div>
+<section id="auth"><h2>${mode}</h2>
 ${fresh?"":'<label>Email<input id="em" type="email"></label>'}${reset?"":'<label>Password<input id="pw" type="password"></label>'}
 <button id="go">${reset?"Send reset email":mode}</button><p id="msg" class="High">${esc(note)}</p>
-<p><a data-m="Log in">Log in</a> · <a data-m="Register">Register</a> · <a data-m="Forgot password">Forgot password?</a></p></section>`;
+<p><a data-m="Log in">Log in</a> · <a data-m="Register">Register</a> · <a data-m="Forgot password">Forgot password?</a></p></section></div>`;
 document.querySelectorAll("[data-m]").forEach(a=>a.onclick=()=>auth(a.dataset.m));
 $("go").onclick=async()=>{const email=($("em")||{}).value,password=($("pw")||{}).value,say=m=>$("msg").textContent=m;
 if(!fresh&&!(email||"").includes("@"))return say("Enter your email.");
@@ -72,28 +104,32 @@ const view=id=>`<button class="alt" data-id="${esc(id)}">Open</button>`;
 const status=id=>esc((cases()[id]||{}).status||"New");
 
 const pages={
-Dashboard(p){p.innerHTML=`<div class="stats">${stat("Total transactions",num(D.n))}${stat("Genuine",num(D.n-D.frauds))}${stat("Fraudulent",D.frauds)}${stat("Suspicious (flagged)",D.alerts)}</div>
-<div class="stats">${stat("Fraud detection rate",Math.round(D.caught/D.frauds*100)+"%")}${stat("Loss prevented (after review fees)",money(D.lost0-D.lost))}${stat("Lost with no detector",money(D.lost0))}${stat("Lost with our detector",money(D.lost))}</div>
-<section><h2>Can a thief hide?</h2><p>Share of frauds still caught when their most important clues are faked.</p><div class="stats">${D.grinch.map(([k,r])=>stat("Clues faked: "+k,Math.round(r*100)+"%")).join("")}</div></section>
-<p class="mute">Later test period of the ULB dataset. Missed fraud costs its amount; a false alarm costs €${D.fee} (our assumption).</p>`},
-"Check payment"(p){p.innerHTML=`<section><h2>Real-time fraud prediction</h2>
+Dashboard(p){const saved=D.lost0-D.lost,rate=Math.round(D.caught/D.frauds*100),bar=(l,v,c)=>`<div class="mute">${l}: <b>${money(v)}</b></div><div class="bar" style="width:${v/D.lost0*100}%;background:var(--${c})"></div>`;
+p.innerHTML=`<div class="grid"><section><span class="tag">Loss prevented</span><h3 id="count">${money(saved)}</h3><p class="mute">Saved in the test period, after paying for reviews</p>${bar("Lost with no detector",D.lost0,"red")}${bar("Lost with our detector",D.lost,"mint")}</section>
+<section style="text-align:center"><h2>Fraud detection rate</h2><div class="ring" style="--p:${rate}"><b>${rate}%<small>${D.caught} of ${D.frauds} frauds</small></b></div><p class="mute">${D.caught} of our ${D.alerts} alerts were real</p></section></div>
+<div class="stats">${stat("Total transactions",num(D.n))}${stat("Genuine",num(D.n-D.frauds))}${stat("Fraudulent",`<span class="High">${D.frauds}</span>`)}${stat("Suspicious (flagged)",`<span class="Medium">${D.alerts}</span>`)}</div>
+<section><h2>How it works</h2><div class="flow">${[["Transactions","284k rows"],["Time split","learn from earlier"],["Model","XGBoost"],["Threshold","chosen by cost"],["Alerts","top 50 a day"]].map(([a,b])=>`<span>${a}<small>${b}</small></span>`).join("→")}</div></section>
+<section><h2>The Grinch test: can a thief hide?</h2><p class="mute">Frauds still caught when their most important clues are faked</p>${D.grinch.map(([k,r])=>`<div>Clues faked: ${k} <b>${Math.round(r*100)}%</b></div><div class="bar" style="width:${Math.max(r*100,1)}%;background:var(--gold)"></div>`).join("")}</section>
+<p class="mute">Later test period of the ULB dataset. A missed fraud costs its amount; a false alarm costs €${D.fee} (our assumption).</p>`;
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){const t0=performance.now(),tick=t=>{const e=$("count");if(!e)return;const k=Math.min(Math.max((t-t0)/900,0),1);e.textContent=money(saved*(1-(1-k)**3));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}},
+"Check payment"(p){p.innerHTML=`<div class="grid"><section><h2>Real-time fraud prediction</h2>
 <label>Load a sample<select id="s">${D.samples.map((s,i)=>`<option value="${i}">${s.name}</option>`).join("")}</select></label>
 <label>Customer ID<input id="cust" value="CUST-001"></label><label>Transaction ID<input id="tid" value="NEW-${Date.now()%100000}"></label>
 <label>Amount (EUR)<input id="amt" type="number" min="0" step="0.01"></label><label>Time (seconds since start of data)<input id="time" type="number"></label>
-<label>Transaction features (V1 to V28, comma separated)<textarea id="v" rows="4"></textarea></label>
+<details><summary>Transaction features (V1 to V28)</summary><textarea id="v" rows="5" aria-label="Features V1 to V28, comma separated"></textarea></details>
 <p class="mute">IDs and time are recorded with the case. The model scores the amount and V1 to V28 only.</p>
-<button id="run">Score transaction</button></section><div id="res"></div>`;
+<button id="run">Score transaction</button></section><div id="res"><section style="text-align:center"><div class="ring" style="--p:0"><b>?<small>risk score</small></b></div><p class="mute">Pick a sample and press Score transaction.</p></section></div></div>`;
 const fill=()=>{const s=D.samples[$("s").value];$("amt").value=s.amount;$("time").value=s.t;$("v").value=s.x.slice(0,28).join(", ")};$("s").onchange=fill;fill();
 $("run").onclick=async()=>{const v=$("v").value.split(",").map(s=>s.trim()===""?NaN:Number(s)),amount=Number($("amt").value);
 if(v.length!==28||v.some(isNaN)||$("amt").value===""||!(amount>=0)){$("res").innerHTML="<section>Enter an amount and exactly 28 numbers.</section>";return}
 const t={id:$("tid").value.trim()||"NEW",cust:$("cust").value,t:Number($("time").value),amount,x:v.concat(Math.log1p(amount))},r=assess(t);
 let saved="";if(r.alert&&!D.alertRows.concat(db.added).some(o=>o.id===t.id)){const{error}=await sb.from("alerts").upsert({txn_id:t.id,data:t},{onConflict:"txn_id",ignoreDuplicates:true});if(error)saved="Could not save the alert: "+error.message;else db.added.push(t)}
-$("res").innerHTML=`<section><div class="score ${r.level}">${r.score}<span style="font-size:18px"> / 100 · ${r.level} risk</span></div>
+$("res").innerHTML=`<section><div class="ring" style="--p:${r.score};--c:var(--${r.level==="High"?"red":r.level==="Medium"?"gold":"mint"})"><b>${r.score}<small>out of 100</small></b></div><p class="${r.level}" style="text-align:center">${r.level} risk</p>
 <h2>${r.alert?"🚨 Added to alerts":"✅ Let it through"}</h2><p class="High">${esc(saved)}</p><p>Fraud chance ${(r.c*100).toFixed(1)}% on ${money(amount)}.</p>${why(t)}</section>`}},
 Alerts(p){const a=all();p.innerHTML=`<section><h2>Fraud alerts and history</h2><p>Ordered by money at risk. 0–30 low, 31–70 medium, 71–100 high.</p>
 ${table(["ID","Amount","Risk score","Priority","Status",""],a.map(t=>[esc(t.id),money(t.amount),t.score,`<span class="${t.level}">${t.level}</span>`,status(t.id),view(t.id)]))}</section>`},
 Investigate(p){const a=all(),t=a.find(o=>o.id===sel)||a[0],c=cases()[t.id]||{status:"New",notes:""};sel=t.id;
-p.innerHTML=`<section><h2>${esc(t.id)}</h2><div class="score ${t.level}">${t.score}<span style="font-size:18px"> / 100</span></div>
+p.innerHTML=`<section><h2>${esc(t.id)}</h2><div class="ring" style="--p:${t.score};--c:var(--${t.level==="High"?"red":t.level==="Medium"?"gold":"mint"})"><b>${t.score}<small>out of 100</small></b></div>
 <p>Amount ${money(t.amount)} · Time ${esc(t.t)} s${t.cust?" · Customer "+esc(t.cust):""}</p><h2>Why was it flagged?</h2>${why(t)}</section>
 <section><label>Status<select id="st">${["New","Under review","Confirmed fraud","Genuine"].map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select></label>
 <label>Investigation notes<textarea id="nt" rows="3">${esc(c.notes)}</textarea></label><button id="save">Save</button> <span id="ok" class="Low"></span>
