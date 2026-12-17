@@ -1,4 +1,4 @@
 creditcard.csv
-test.csv
-model.joblib
+venv/
+__pycache__/
 .DS_Store
