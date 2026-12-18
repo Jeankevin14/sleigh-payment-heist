@@ -107,6 +107,12 @@ explanations, and a review queue of the top 50 alerts per day.
 4. `python -m streamlit run app.py` (older demo), or open `site/index.html` through a static server for the website
 5. Optional: `python evidence.py . creditcard.csv` to regenerate `evidence.json`
 
+## Next steps
+- Choose the model in code from validation cost, not by hand.
+- Repeat the evaluation on several rolling time splits to reduce noise (only 75 test frauds).
+- Train against disguised frauds and add signals that are hard to fake (device, location, history), because the Grinch test shows recall falls to 23% when one key clue is faked.
+- The Reports page has a review-fee slider (EUR 1 to 50) that recomputes the validation cost curve for other fees. The saved threshold stays at the EUR 5 choice.
+
 ## Limitations
 - V1-V28 are anonymised, so explanations cannot say what a feature means.
 - The data covers only two days, from one set of European card transactions in 2013.

@@ -122,27 +122,29 @@ K=v=>{const x=cur==="INR"?v*RATE:v;return(cur==="INR"?"₹":"€")+(Math.abs(x)>
 const capped=(()=>{const rows=D.alertRows.map(t=>({...t,...assess(t)})).sort((a,b)=>b.risk-a.risk),seen={};let inq=0,fr=0,fa=0,amt=0;
 for(const t of rows){const d=Math.floor(t.t/86400)+1||1;seen[d]=(seen[d]||0)+1;if(seen[d]<=50){inq++;if(t.fraud){fr++;amt+=t.amount}else fa++}}
 return{flagged:rows.length,inq,fr,fa,cost:D.lost0-amt+fa*D.fee,days:Object.keys(seen).length,dropFr:D.caught-fr,dropFa:(rows.length-D.caught)-fa,dropAmt:D.caught?rows.filter(t=>t.fraud).reduce((a,t)=>a+t.amount,0)-amt:0}})();
-function costChart(box){const C=EV.cost_curve,W=480,H=300,L=54,R=10,T=12,B=40,pw=W-L-R,ph=H-T-B,X=t=>L+t*pw;let showT=false,pick=C.findIndex(r=>Math.abs(r[0]-EV.thr)<1e-9);
-const rowOf=i=>C[i],nearest=t=>C.reduce((b,r,i)=>Math.abs(r[0]-t)<Math.abs(C[b][0]-t)?i:b,0);
-const draw=()=>{const ys=C.map(r=>r[1]).concat(showT?C.map(r=>r[2]):[]),ymax=Math.ceil(Math.max(...ys)/1000)*1000,Y=v=>T+ph-v/ymax*ph,path=i=>C.map((r,k)=>(k?"L":"M")+X(r[0]).toFixed(1)+","+Y(r[i]).toFixed(1)).join(""),r=rowOf(pick);
+function costChart(box){const C=EV.cost_curve,W=480,H=300,L=54,R=10,T=12,B=40,pw=W-L-R,ph=H-T-B,X=t=>L+t*pw;let showT=false,fee=EV.fee,pick=C.findIndex(r=>Math.abs(r[0]-EV.thr)<1e-9);
+const cf=r=>r[1]+(fee-EV.fee)*(r[3]-r[4]),rowOf=i=>C[i],nearest=t=>C.reduce((b,r,i)=>Math.abs(r[0]-t)<Math.abs(C[b][0]-t)?i:b,0);
+const draw=()=>{const ys=C.map(cf).concat(showT&&fee===EV.fee?C.map(r=>r[2]):[]),ymax=Math.ceil(Math.max(...ys)/1000)*1000,Y=v=>T+ph-v/ymax*ph,path=f=>C.map((r,k)=>(k?"L":"M")+X(r[0]).toFixed(1)+","+Y(f(r)).toFixed(1)).join(""),r=rowOf(pick);
 const yt=[0,1,2,3,4].map(k=>ymax*k/4),xt=[0,.2,.4,.6,.8,1];
 box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Validation cost against alert threshold; the selected threshold ${EV.thr.toFixed(4)} is marked">
 ${yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#bbb"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12">${K(v)}</text>`).join("")}
 ${xt.map(v=>`<text x="${X(v)}" y="${H-T-14}" text-anchor="middle" font-size="12">${v}</text>`).join("")}
 <text x="${L+pw/2}" y="${H-6}" text-anchor="middle" font-size="13">Alert threshold (raw model score)</text>
-${showT?`<path d="${path(2)}" fill="none" stroke="#888" stroke-width="2" stroke-dasharray="5 4"/>`:""}
-<path d="${path(1)}" fill="none" stroke="#111" stroke-width="3"/>
+${showT&&fee===EV.fee?`<path d="${path(r=>r[2])}" fill="none" stroke="#888" stroke-width="2" stroke-dasharray="5 4"/>`:""}
+<path d="${path(cf)}" fill="none" stroke="#111" stroke-width="3"/>
 <line x1="${X(EV.thr)}" x2="${X(EV.thr)}" y1="${T}" y2="${T+ph}" stroke="#e8003d" stroke-width="3"/>
-<circle cx="${X(EV.thr)}" cy="${Y(EV.val_cost_at_thr)}" r="6" fill="#e8003d" stroke="#111" stroke-width="2"/>
+<circle cx="${X(EV.thr)}" cy="${Y(cf(C[C.findIndex(q=>Math.abs(q[0]-EV.thr)<1e-9)]))}" r="6" fill="#e8003d" stroke="#111" stroke-width="2"/>
 <text x="${X(EV.thr)-8}" y="${T+14}" text-anchor="end" font-size="12" fill="#e8003d" font-weight="700">selected ${EV.thr.toFixed(4)}</text>
 <line id="gl" x1="${X(r[0])}" x2="${X(r[0])}" y1="${T}" y2="${T+ph}" stroke="#111" stroke-dasharray="2 3"/>
 <rect id="hv" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair"/></svg>
 <label>Explore another threshold (hover the chart or use the slider)<input id="sl" type="range" min="0.01" max="0.99" step="0.01" value="${r[0].toFixed(2)}" aria-label="Threshold"></label>
-<div class="rd"><span>Threshold <b>${r[0].toFixed(r[0]===EV.thr?4:2)}</b>${r[0]===EV.thr?' <span class="pill">selected</span>':""}</span><span>Validation cost <b>${money(r[1])}</b></span><span>Validation alerts <b>${r[3]}</b> (${r[4]} of ${EV.dataset.val_frauds} frauds)</span>${showT?`<span>Test cost (reference only) <b>${money(r[2])}</b></span>`:""}</div>
+<div class="rd"><span>Threshold <b>${r[0].toFixed(r[0]===EV.thr?4:2)}</b>${r[0]===EV.thr?' <span class="pill">selected</span>':""}</span><span>Validation cost <b>${money(cf(r))}</b></span><span>Validation alerts <b>${r[3]}</b> (${r[4]} of ${EV.dataset.val_frauds} frauds)</span>${showT&&fee===EV.fee?`<span>Test cost (reference only) <b>${money(r[2])}</b></span>`:""}</div>
+<label>Review fee per false alarm: <b>${money(fee)}</b> (our assumption is ${money(EV.fee)}; drag to test it)<input id="fee" type="range" min="1" max="50" step="1" value="${fee}" aria-label="Review fee"></label>
+<p class="mute">${(()=>{const b=C.reduce((m,q)=>cf(q)<cf(m)?q:m,C[0]);return fee===EV.fee?"":`At this fee the cheapest validation threshold on the grid is ${b[0].toFixed(2)} (cost ${money(cf(b))}). The saved threshold stays ${EV.thr.toFixed(4)} because it was tuned for ${money(EV.fee)}. Cost is flat across a wide range, so the choice is not fragile.`})()}</p>
 <button class="alt" id="bk">Back to selected threshold</button>
 <label class="row"><input type="checkbox" id="tt" ${showT?"checked":""}> Also show test-period cost (grey dashed). Reference only: it was never used to choose the threshold.</label>`;
 const at=ev=>{const b=$("hv").getBoundingClientRect(),x=((ev.touches?ev.touches[0].clientX:ev.clientX)-b.left)/b.width;pick=nearest(Math.min(.99,Math.max(.01,x))*1);draw()};
-$("hv").onmousemove=at;$("hv").onclick=at;$("sl").oninput=ev=>{pick=nearest(+ev.target.value);draw();$("sl").focus()};$("bk").onclick=()=>{pick=C.findIndex(r=>Math.abs(r[0]-EV.thr)<1e-9);draw()};$("tt").onchange=ev=>{showT=ev.target.checked;draw();$("tt").focus()}};
+$("hv").onmousemove=at;$("hv").onclick=at;$("sl").oninput=ev=>{pick=nearest(+ev.target.value);draw();$("sl").focus()};$("fee").oninput=ev=>{fee=+ev.target.value;draw();$("fee").focus()};$("bk").onclick=()=>{pick=C.findIndex(r=>Math.abs(r[0]-EV.thr)<1e-9);draw()};$("tt").onchange=ev=>{showT=ev.target.checked;draw();$("tt").focus()}};
 draw();box._redraw=draw}
 function prChart(box){const P=EV.pr_curve,W=480,H=300,L=46,R=10,T=12,B=40,pw=W-L-R,ph=H-T-B,X=v=>L+v*pw,Y=v=>T+ph-v*ph,o=EV.op;
 box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precision-recall curve for the chosen XGBoost model on the test period, with the selected operating point marked">
@@ -208,6 +210,7 @@ p.innerHTML=`<section><h2>Fraud by hour (test period)</h2>${table(["Hour","Payme
 <section class="cc"><h2>Cost against threshold (validation data)</h2><div id="costchart"></div><h2>Why this threshold?</h2><p id="why"></p></section>
 <section class="cc"><h2>Precision-recall curve with the selected operating point</h2><div id="prchart"></div><p class="mute">XGBoost on the test period, from the same scores the site uses. The image below is the original chart and also shows the logistic-regression baseline.</p></section>
 ${uncert()}
+<section><h2>Known limits and next steps</h2><ul><li><b>Few frauds.</b> Only ${EV.dataset.test_frauds} test frauds, so results are noisy (see the ranges above). Next: repeat on several rolling time splits.</li><li><b>Fakeable clues.</b> In the Grinch test, recall falls from 75% to 23% when one key clue is faked and to 0% at three or more. Next: train with disguised frauds and add signals a thief cannot easily fake (device, location, history).</li><li><b>Manual model choice.</b> XGBoost was picked by hand on PR-AUC. Next: choose the model in code from validation cost.</li><li><b>Assumed review fee.</b> The fee is our assumption; the slider above shows how the cost curve moves.</li><li><b>Old, small data.</b> Two days of European card payments from 2013.</li></ul></section>
 <section><h2>Model performance</h2><img src="pr_curve.png" alt="Precision-recall curve for both models">${table(["Method","Money lost","Frauds caught","Alerts"],D.costs.map(([s,c,r,a])=>[s,money(c),Math.round(r*100)+"%",a]))}</section>
 <section><h2>False positive analysis</h2><p>${fp} of ${D.alerts} alerts were honest payments, costing ${money(fp*D.fee)} in reviews.</p>${table(["ID","Amount","Risk score"],fps.map(t=>[t.id,money(t.amount),assess(t).score]))}</section>`;
 costChart($("costchart"));prChart($("prchart"));
